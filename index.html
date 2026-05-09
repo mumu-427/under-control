@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNDER CONTROL</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #050505;
+      color: #f2f2f2;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow-x: hidden;
+    }
+
+    section {
+      min-height: 100vh;
+      padding: 20px 8vw 70px 8vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      z-index: 3;
+    }
+
+    .intro {
+      position: relative;
+      align-items: flex-start;
+      padding-left: 10vw;
+      padding-right: 10vw;
+      padding-top: 16vh;
+      justify-content: flex-start;
+    }
+
+    .intro .button {
+      position: absolute;
+      bottom: 4vh;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    h1 {
+      font-size: clamp(70px, 11vw, 150px);
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+      text-transform: uppercase;
+      margin-bottom: 34px;
+    }
+
+    .subtitle {
+      font-size: clamp(24px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      max-width: 620px;
+      align-self: flex-end;
+      text-align: right;
+      margin-bottom: 52px;
+    }
+
+    h2 {
+      font-size: clamp(42px, 7vw, 96px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .button {
+      display: inline-block;
+      width: fit-content;
+      border: 1px solid #f2f2f2;
+      color: #f2f2f2;
+      text-decoration: none;
+      padding: 14px 26px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: 0.25s ease;
+      background: transparent;
+      position: relative;
+      z-index: 5;
+    }
+
+    .button:hover {
+      background: #f2f2f2;
+      color: #050505;
+    }
+
+    .video-wrap {
+      width: 72vw;
+      max-width: 980px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.18);
+      overflow: hidden;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 4;
+    }
+
+    video,
+    iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border: none;
+    }
+
+    .description {
+      max-width: 980px;
+      text-align: center;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #cfcfcf;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .ending-page {
+      justify-content: center;
+      padding-top: 0;
+    }
+
+    .ending-text {
+      font-size: clamp(30px, 4.2vw, 62px);
+      line-height: 1.18;
+      max-width: 1100px;
+      text-align: center;
+      margin-bottom: 70px;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 4;
+    }
+
+    .ending-page .button {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    /* BACKGROUND GLOW */
+
+    .background-glow {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      background: #050505;
+    }
+
+    .background-glow::before {
+      content: "";
+      position: absolute;
+      width: 140vw;
+      height: 140vw;
+      left: -30vw;
+      top: -40vh;
+
+      background:
+        radial-gradient(circle,
+        rgba(255,255,255,0.18) 0%,
+        rgba(255,255,255,0.07) 18%,
+        rgba(255,255,255,0.02) 38%,
+        transparent 65%);
+
+      filter: blur(90px);
+      animation: rotateGlow 28s linear infinite;
+    }
+
+    .background-glow::after {
+      content: "";
+      position: absolute;
+      width: 100vw;
+      height: 100vh;
+
+      background:
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(255,255,255,0.04) 50%,
+          transparent 100%
+        );
+
+      animation: pulseScan 8s ease-in-out infinite;
+    }
+
+    /* VISIBLE NOISE */
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.25;
+
+      background-image:
+        radial-gradient(rgba(255,255,255,0.24) 0.6px, transparent 0.9px);
+
+      background-size: 4px 4px;
+      mix-blend-mode: screen;
+      animation: noiseShift 0.16s infinite;
+    }
+
+    /* SCAN LINE */
+
+    .scan-line {
+      position: fixed;
+      top: 0;
+      left: -12vw;
+      width: 3px;
+      height: 100vh;
+
+      background: rgba(255,255,255,0.85);
+
+      box-shadow:
+        0 0 20px rgba(255,255,255,0.95),
+        0 0 60px rgba(255,255,255,0.55),
+        0 0 140px rgba(255,255,255,0.25);
+
+      pointer-events: none;
+      z-index: 2;
+
+      animation: scanMove 21s linear infinite;
+    }
+
+    .scan-line::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -140px;
+
+      width: 280px;
+      height: 100%;
+
+      background:
+        linear-gradient(
+          to right,
+          transparent,
+          rgba(255,255,255,0.10),
+          rgba(255,255,255,0.04),
+          transparent
+        );
+    }
+
+    /* LOW-OPACITY DATA TEXT */
+
+    .data-stream {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.07;
+
+      font-size: 12px;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      color: white;
+      white-space: pre-wrap;
+      font-family: monospace;
+
+      animation: dataFlicker 0.22s infinite;
+    }
+
+    .data-stream div {
+      position: absolute;
+      width: 120%;
+      left: -5%;
+    }
+
+    .data-1 {
+      top: 12%;
+      animation: drift1 18s linear infinite alternate;
+    }
+
+    .data-2 {
+      top: 52%;
+      animation: drift2 24s linear infinite alternate;
+    }
+
+    .data-3 {
+      top: 78%;
+      animation: drift3 20s linear infinite alternate;
+    }
+
+    /* EXTRA SCANLINES */
+
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+
+      pointer-events: none;
+      z-index: 2;
+
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.04),
+          rgba(255,255,255,0.04) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+
+      opacity: 0.18;
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes rotateGlow {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+
+      50% {
+        transform: rotate(180deg) scale(1.08);
+      }
+
+      100% {
+        transform: rotate(360deg) scale(1);
+      }
+    }
+
+    @keyframes pulseScan {
+      0% {
+        opacity: 0.18;
+        transform: translateY(-5%);
+      }
+
+      50% {
+        opacity: 0.42;
+        transform: translateY(2%);
+      }
+
+      100% {
+        opacity: 0.18;
+        transform: translateY(-5%);
+      }
+    }
+
+    @keyframes scanMove {
+      0% {
+        left: -5vw;
+        opacity: 0.9;
+      }
+
+      25% {
+        left: 105vw;
+        opacity: 1;
+      }
+
+      50% {
+        left: -5vw;
+        opacity: 1;
+      }
+
+      75% {
+        left: 105vw;
+        opacity: 1;
+      }
+
+      100% {
+        left: -5vw;
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes noiseShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1px, 1px); }
+      50% { transform: translate(1px, -1px); }
+      75% { transform: translate(1px, 1px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes dataFlicker {
+      0% { opacity: 0.04; }
+      50% { opacity: 0.09; }
+      100% { opacity: 0.06; }
+    }
+
+    @keyframes drift1 {
+      from { transform: translateX(-8%); }
+      to { transform: translateX(8%); }
+    }
+
+    @keyframes drift2 {
+      from { transform: translateX(10%); }
+      to { transform: translateX(-10%); }
+    }
+
+    @keyframes drift3 {
+      from { transform: translateX(-6%); }
+      to { transform: translateX(6%); }
+    }
+
+    @media (max-width: 800px) {
+      .intro {
+        padding-left: 7vw;
+        padding-right: 7vw;
+      }
+
+      .subtitle {
+        align-self: flex-start;
+        text-align: left;
+      }
+
+      .video-wrap {
+        width: 88vw;
+      }
+
+      .description {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="background-glow"></div>
+
+  <div class="noise"></div>
+
+  <div class="scan-line"></div>
+
+  <div class="data-stream">
+    <div class="data-1">
+      SIGNAL DETECTED / VIEWER TRACKED / INPUT RECORDED / MEDIA LOOP ACTIVE / SYSTEM RESPONSE ACTIVE / MEMORY ARCHIVE LOADED / SURVEILLANCE STREAM /
+    </div>
+
+    <div class="data-2">
+      0100110101100101011001000110100101100001 / DATA COLLECTION ACTIVE / USER PATTERN STORED / SIGNAL FRAGMENT / LOOP REPEATING /
+    </div>
+
+    <div class="data-3">
+      PERCEPTION SHIFT / FEED REFRESH / IMAGE REPEATED / ATTENTION CAPTURED / CONTROL FIELD ACTIVE /
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section class="intro" id="home">
+    <h1>UNDER<br>CONTROL</h1>
+
+    <div class="subtitle">
+      A Media Environment About<br>
+      Perception and Control
+    </div>
+
+    <a class="button" href="#section01">Enter Exhibition</a>
+  </section>
+
+  <!-- SECTION 01 -->
+  <section id="section01">
+    <h2>Printed Authority</h2>
+
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/QI1kGt7X_CI"
+        title="Final01"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="description">
+      This section explores how newspaper layouts, headlines, and visual hierarchy guide the way information is read. Before the audience fully understands the content, their attention has already been directed.
+    </div>
+
+    <a class="button" href="#section02">Continue</a>
+  </section>
+
+  <!-- SECTION 02 -->
+  <section id="section02">
+    <h2>Visual Overload</h2>
+
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/mNihHpVLuTQ"
+        title="Final02"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="description">
+      This section uses repeated news footage, glitch, and fast visual fragments to create a feeling of urgency and confusion. The moving image becomes a system that pushes emotion before thought.
+    </div>
+
+    <a class="button" href="#section03">Continue</a>
+  </section>
+
+  <!-- SECTION 03 -->
+  <section id="section03">
+    <h2>Performed Power</h2>
+
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/_MIhR3GYRTI"
+        title="Final03"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="description">
+      This section focuses on political speech, gesture, rhythm, and body language. Authority is not only spoken through words. It is also performed through movement, repetition, and visual presence.
+    </div>
+
+    <a class="button" href="#ending">Continue</a>
+  </section>
+
+  <!-- ENDING -->
+  <section id="ending" class="ending-page">
+    <div class="ending-text">
+      You thought you were<br> watching the media.<br><br>
+      But the media was arranging how you watched.
+    </div>
+
+    <a class="button" href="#home">Restart System</a>
+  </section>
+
+  <script>
+    window.onload = function() {
+      window.scrollTo(0, 0);
+    };
+  </script>
+
+</body>
+</html>
